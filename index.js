@@ -34,8 +34,8 @@ const DEFAULT_DB = {
     botName: "Asistente de orientación",
     greeting: "¡Hola! 😊 Gracias por escribir. Soy el asistente automático de orientación. Te haré unas preguntas breves para que un asesor pueda orientarte.",
     closing: "¡Gracias por compartir tus respuestas! Un asesor podrá revisar tu información y orientarte sobre los siguientes pasos. Esta conversación no representa una aprobación ni una oferta de crédito.",
-    officialUrl: "https://www.exituscredit.com/",
-    uploadUrl: "https://www.exituscredit.com/",
+    officialUrl: "https://www.facebook.com/profile.php?id=61592830982495",
+    uploadUrl: "https://www.facebook.com/profile.php?id=61592830982495",
     privacyText: "Al continuar, aceptas proporcionar estos datos básicos para que un asesor pueda contactarte. No envíes por este chat INE, CURP, RFC, estados de cuenta, contraseñas ni documentos sensibles. La documentación debe entregarse únicamente por el canal oficial que te indique la financiera.",
     questions: [
       { id: "nombre", label: "¿Me compartes tu nombre completo?", type: "text", required: true, active: true },
