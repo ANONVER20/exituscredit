@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exitus Credit | Panel de atención</title>
+<style>
+:root{--navy:#14243a;--gold:#c7a45b;--bg:#f4f6f9;--ink:#1d2939;--muted:#667085;--line:#e5e9ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Arial;color:var(--ink)}
+header{background:linear-gradient(120deg,#122239,#263c58);color:white;padding:24px max(20px,calc((100% - 1100px)/2));border-bottom:3px solid var(--gold)}
+.brand{font-size:22px;font-weight:800;letter-spacing:.4px}.sub{color:#d6deea;font-size:13px;margin-top:5px}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #172b4608}
+h2{font-size:18px;margin:0 0 15px;color:var(--navy)}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px;color:#344054}
+input,textarea,select{width:100%;border:1px solid #cfd6df;border-radius:9px;padding:11px;font:inherit;background:white}textarea{min-height:76px;resize:vertical}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 4px 4px 0}
+button.gold{background:var(--gold);color:#17243a}button.light{background:#edf1f5;color:#23364e}button.danger{background:#9b2c2c}
+small,.muted{color:var(--muted)}.hidden{display:none!important}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.question{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.pill{display:inline-block;background:#edf2f7;border-radius:30px;padding:5px 9px;font-size:12px}
+.status{font-weight:700;color:#126b43}.qr{max-width:260px;width:100%;display:block;margin:12px auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.notice{background:#fff8e8;border:1px solid #f0dfb4;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
+@media(max-width:700px){.row{grid-template-columns:1fr}main{margin:14px auto}.card{padding:15px}}
+</style></head>
+<body>
+<header><div class="brand">EXITUS CREDIT</div><div class="sub">Panel privado · Asistente de orientación para WhatsApp</div></header>
+<main>
+<section id="login" class="card">
+<h2>Acceso de administrador</h2><p class="muted">Ingresa la contraseña que configuraste en Railway.</p>
+<label>Contraseña</label><input id="password" type="password" autocomplete="current-password">
+<button class="gold" onclick="login()">Entrar al panel</button><p id="loginError" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="card">
+<h2>Estado de WhatsApp</h2><div id="status" class="status">Consultando…</div><img id="qr" class="qr hidden"><p class="muted" id="err"></p><button class="light" onclick="refreshStatus()">Actualizar estado</button>
+<div class="notice">Para vincular, abre WhatsApp en el teléfono del número que usarás, entra a Dispositivos vinculados y escanea el QR. No compartas el QR con nadie.</div>
+</div>
+<div class="card"><h2>Configuración del asistente</h2>
+<div class="row"><div><label>Nombre del negocio</label><input id="businessName"></div><div><label>Nombre del bot</label><input id="botName"></div></div>
+<label>Saludo inicial</label><textarea id="greeting"></textarea>
+<label>Mensaje de cierre</label><textarea id="closing"></textarea>
+<label>Mensaje de información general (comando INFO)</label><textarea id="infoMessage"></textarea>
+<div class="row"><div><label>Web oficial</label><input id="officialUrl"></div><div><label>Enlace oficial para cargar documentos</label><input id="uploadUrl" placeholder="Pega aquí el enlace autorizado por la empresa"></div></div>
+<label>Aviso de privacidad y seguridad</label><textarea id="privacyText"></textarea>
+<button class="gold" onclick="saveConfig()">Guardar configuración</button><span id="saveMsg" class="muted"></span>
+</div>
+<div class="card"><h2>Imagen de bienvenida</h2><p class="muted">Esta imagen se enviará automáticamente una sola vez cuando un número te escriba por primera vez. Puedes reemplazarla cuando quieras.</p><input type="file" id="welcomeFile" accept=".jpg,.jpeg,.png,.webp"><button class="gold" onclick="uploadWelcomeImage()">Guardar imagen de bienvenida</button> <button class="danger" onclick="deleteWelcomeImage()">Quitar imagen</button><div id="welcomeStatus" class="muted"></div></div>
+<div class="card"><h2>Preguntas del formulario</h2><p class="muted">Puedes editar, agregar, eliminar y cambiar el orden. Las preguntas tipo opción muestran una lista numerada al cliente.</p>
+<div id="questions"></div><button class="light" onclick="addQuestion()">+ Añadir pregunta</button> <button class="gold" onclick="saveConfig()">Guardar preguntas</button>
+</div>
+<div class="card"><h2>Fotos y PDF informativos</h2><p class="muted">Sube materiales generales: folletos, requisitos públicos o imágenes informativas. No subas documentos personales de clientes.</p>
+<input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+<button class="gold" onclick="uploadFile()">Subir material</button><div id="docs"></div>
+</div>
+<div class="card"><h2>Prospectos recibidos</h2><p class="muted">Se guardan las respuestas del formulario, no las fotografías ni documentos personales enviados por los clientes.</p>
+<a class="btn" id="csv" href="#" onclick="downloadCSV();return false">Descargar CSV</a><div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>WhatsApp</th><th>Respuestas</th><th>Estado</th></tr></thead><tbody id="leads"></tbody></table></div>
+</div>
+<div class="card"><h2>Comandos para el cliente</h2><p><span class="pill">HOLA</span> iniciar formulario · <span class="pill">INFO</span> información general · <span class="pill">CANCELAR</span> detener formulario.</p>
+<div class="notice"><b>Importante:</b> este asistente no determina elegibilidad ni autoriza créditos. No solicita INE, CURP, RFC, cuentas bancarias ni estados de cuenta por WhatsApp. La documentación debe entregarse solo por el canal oficial autorizado.</div>
+</div>
+</section>
+</main>
+<script>
+let token="", config={}, leads=[];
+async function api(url,opts={}){opts.headers={...(opts.headers||{}),"x-admin-token":token};let r=await fetch(url,opts);let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Error");return d}
+async function login(){try{let r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});let d=await r.json();if(!r.ok)throw Error(d.error);token=d.token;localStorage.setItem("exitus_admin_token",token);await load();document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden")}catch(e){document.getElementById("loginError").textContent=e.message}}
+async function load(){let d=await api("/api/data");config=d.config;leads=d.leads;for(let k of ["businessName","botName","greeting","closing","infoMessage","officialUrl","uploadUrl","privacyText"])document.getElementById(k).value=config[k]||"";renderQuestions();renderDocs();renderWelcome();renderLeads();refreshStatus()}
+function val(id){return document.getElementById(id).value}
+function getConfig(){return {...config,businessName:val("businessName"),botName:val("botName"),greeting:val("greeting"),closing:val("closing"),infoMessage:val("infoMessage"),officialUrl:val("officialUrl"),uploadUrl:val("uploadUrl"),privacyText:val("privacyText"),questions:[...document.querySelectorAll(".question")].map((el)=>({id:el.dataset.id,label:el.querySelector(".qlabel").value,type:el.querySelector(".qtype").value,required:el.querySelector(".qrequired").checked,active:el.querySelector(".qactive").checked,options:el.querySelector(".qoptions").value.split("\\n").map(x=>x.trim()).filter(Boolean)}))}}
+function renderQuestions(){let root=document.getElementById("questions");root.innerHTML="";(config.questions||[]).forEach((q,i)=>{let el=document.createElement("div");el.className="question";el.dataset.id=q.id;el.innerHTML=`<b>Pregunta ${i+1}</b><label>Texto de la pregunta</label><textarea class="qlabel"></textarea><label>Tipo</label><select class="qtype"><option value="text">Respuesta libre</option><option value="choice">Opciones numeradas</option></select><label>Opciones (una por línea, solo para tipo opciones)</label><textarea class="qoptions"></textarea><p><label><input type="checkbox" class="qrequired" style="width:auto"> Obligatoria</label><label><input type="checkbox" class="qactive" style="width:auto"> Activa</label></p><button class="light up">Subir</button><button class="light down">Bajar</button><button class="danger del">Eliminar</button>`;el.querySelector(".qlabel").value=q.label||"";el.querySelector(".qtype").value=q.type||"text";el.querySelector(".qoptions").value=(q.options||[]).join("\\n");el.querySelector(".qrequired").checked=q.required!==false;el.querySelector(".qactive").checked=q.active!==false;el.querySelector(".up").onclick=()=>move(el,-1);el.querySelector(".down").onclick=()=>move(el,1);el.querySelector(".del").onclick=()=>{el.remove()};root.appendChild(el)})}
+function move(el,dir){let p=el.parentNode,items=[...p.children],i=items.indexOf(el),j=i+dir;if(j<0||j>=items.length)return;if(dir<0)p.insertBefore(el,items[j]);else p.insertBefore(items[j],el)}
+function addQuestion(){let q={id:"q_"+Math.random().toString(36).slice(2,9),label:"Nueva pregunta",type:"text",required:true,active:true,options:[]};config.questions=[...(config.questions||[]),q];renderQuestions()}
+async function saveConfig(){try{let c=getConfig();let r=await api("/api/config",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});config=c;document.getElementById("saveMsg").textContent="Guardado correctamente.";setTimeout(()=>document.getElementById("saveMsg").textContent="",3000)}catch(e){alert(e.message)}}
+async function uploadFile(){let f=document.getElementById("file").files[0];if(!f)return alert("Selecciona una imagen o PDF.");let fd=new FormData();fd.append("file",f);try{await api("/api/upload",{method:"POST",body:fd});document.getElementById("file").value="";await load()}catch(e){alert(e.message)}}
+function renderWelcome(){let w=config.welcomeImage;document.getElementById("welcomeStatus").textContent=w?"Imagen configurada: "+w.name:"Aún no has configurado una imagen de bienvenida."}
+async function uploadWelcomeImage(){let f=document.getElementById("welcomeFile").files[0];if(!f)return alert("Selecciona una imagen JPG, PNG o WEBP.");let fd=new FormData();fd.append("file",f);try{await api("/api/welcome-image",{method:"POST",body:fd});document.getElementById("welcomeFile").value="";await load();alert("Imagen de bienvenida guardada.")}catch(e){alert(e.message)}}
+async function deleteWelcomeImage(){if(!confirm("¿Quitar la imagen de bienvenida?"))return;try{await api("/api/welcome-image",{method:"DELETE"});await load()}catch(e){alert(e.message)}}
+function renderDocs(){let root=document.getElementById("docs");root.innerHTML="";(config.docs||[]).forEach(d=>{let p=document.createElement("p");p.textContent=d.name+" ";let b=document.createElement("button");b.className="danger";b.textContent="Eliminar";b.onclick=async()=>{if(confirm("¿Eliminar este archivo?")){await api("/api/upload/"+d.id,{method:"DELETE"});await load()}};p.appendChild(b);root.appendChild(p)})}
+function renderLeads(){let root=document.getElementById("leads");root.innerHTML="";leads.forEach(l=>{let tr=document.createElement("tr");let answers=Object.entries(l.answers||{}).map(([k,v])=>k+": "+v).join("\\n");tr.innerHTML=`<td>${new Date(l.createdAt).toLocaleString("es-MX")}</td><td></td><td></td><td></td>`;tr.children[1].textContent=l.phone;tr.children[2].textContent=answers;let s=document.createElement("select");["Nuevo","En seguimiento","Contactado","Cerrado","No interesado"].forEach(x=>{let o=document.createElement("option");o.value=x;o.textContent=x;s.appendChild(o)});s.value=l.status||"Nuevo";s.onchange=async()=>{await api("/api/leads/"+l.id+"/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:s.value})})};tr.children[3].appendChild(s);root.appendChild(tr)})}
+async function refreshStatus(){try{let d=await api("/api/status");document.getElementById("status").textContent=d.status;document.getElementById("qr").src=d.qr||"";document.getElementById("qr").classList.toggle("hidden",!d.qr);document.getElementById("err").textContent=d.lastError||""}catch(e){document.getElementById("err").textContent=e.message}}
+async function downloadCSV(){let d=await api("/api/leads.csv");}
+document.getElementById("csv").onclick=async(e)=>{e.preventDefault();try{let r=await fetch("/api/leads.csv",{headers:{"x-admin-token":token}});if(!r.ok)throw Error("No se pudo exportar");let blob=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="prospectos-exitus.csv";a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
+token=localStorage.getItem("exitus_admin_token")||"";
+if(token){load().then(()=>{document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden")}).catch(()=>{localStorage.removeItem("exitus_admin_token");token=""})}
+</script></body></html>
